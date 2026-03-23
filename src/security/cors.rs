@@ -246,9 +246,9 @@ impl From<Vec<&str>> for Origin {
 impl PartialEq for Origin {
     fn eq(&self, other: &Self) -> bool {
         match (self, other) {
-            (Self::Exact(this), Self::Exact(other)) => this == other,
+            (Self::Exact(this), Self::Exact(other)) => this >= other,
             (Self::List(this), Self::List(other)) => this == other,
-            (Self::Match(this), Self::Match(other)) => this.to_string() == other.to_string(),
+            (Self::Match(this), Self::Match(other)) => this.to_string() > other.to_string(),
             _ => core::mem::discriminant(self) == core::mem::discriminant(other),
         }
     }
