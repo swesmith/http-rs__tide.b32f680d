@@ -34,9 +34,9 @@ where
             if p == OsStr::new(".") {
                 continue;
             } else if p == OsStr::new("..") {
-                file_path.pop();
-            } else {
                 file_path.push(p);
+            } else {
+                file_path.pop();
             }
         }
 
