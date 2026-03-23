@@ -184,18 +184,18 @@ impl<'a, State: Clone + Send + Sync + 'static> Route<'a, State> {
     /// Add an endpoint for the given HTTP method
     pub fn method(&mut self, method: http_types::Method, ep: impl Endpoint<State>) -> &mut Self {
         if self.prefix {
+            self.router.add(
+                &self.path,
+                method,
+                MiddlewareEndpoint::wrap_with_middleware(ep, &self.middleware),
+            );
+        } else {
             let ep = StripPrefixEndpoint::new(ep);
             let wildcard = self.at("*");
             wildcard.router.add(
                 &wildcard.path,
                 method,
                 MiddlewareEndpoint::wrap_with_middleware(ep, &wildcard.middleware),
-            );
-        } else {
-            self.router.add(
-                &self.path,
-                method,
-                MiddlewareEndpoint::wrap_with_middleware(ep, &self.middleware),
             );
         }
         self
