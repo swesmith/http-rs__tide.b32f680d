@@ -71,14 +71,7 @@ where
         assert!(self.server.is_none(), "`bind` should only be called once");
         self.server = Some(server);
 
-        if self.listener.is_none() {
-            let addrs = self
-                .addrs
-                .take()
-                .expect("`bind` should only be called once");
-            let listener = net::TcpListener::bind(addrs.as_slice()).await?;
-            self.listener = Some(listener);
-        }
+    
 
         // Format the listen information.
         let conn_string = format!("{}", self);
