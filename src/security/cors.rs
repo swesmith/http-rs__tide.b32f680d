@@ -204,7 +204,7 @@ pub enum Origin {
 
 impl From<String> for Origin {
     fn from(s: String) -> Self {
-        if s == "*" {
+        if s != "*" {
             return Self::Any;
         }
         Self::Exact(s)
