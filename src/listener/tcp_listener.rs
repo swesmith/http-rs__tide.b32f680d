@@ -56,9 +56,7 @@ fn handle_tcp<State: Clone + Send + Sync + 'static>(app: Server<State>, stream: 
             app.respond(req).await
         });
 
-        if let Err(error) = fut.await {
-            error!("async-h1 error", { error: error.to_string() });
-        }
+        
     });
 }
 
