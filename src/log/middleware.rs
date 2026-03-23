@@ -65,6 +65,13 @@ impl LogMiddleware {
                 });
             }
         } else if status.is_client_error() {
+            info!("--> Response sent", {
+                method: method,
+                path: path,
+                status: format!("{} - {}", status as u16, status.canonical_reason()),
+                duration: format!("{:?}", start.elapsed()),
+            });
+        } else {
             if let Some(error) = response.error() {
                 warn!("Client error --> Response sent", {
                     message: format!("{:?}", error),
@@ -82,13 +89,6 @@ impl LogMiddleware {
                     duration: format!("{:?}", start.elapsed()),
                 });
             }
-        } else {
-            info!("--> Response sent", {
-                method: method,
-                path: path,
-                status: format!("{} - {}", status as u16, status.canonical_reason()),
-                duration: format!("{:?}", start.elapsed()),
-            });
         }
         Ok(response)
     }
