@@ -141,10 +141,7 @@ impl<State: Clone + Send + Sync + 'static> Middleware<State> for CorsMiddleware 
         // TODO: how should multiple origin values be handled?
         let origins = req.header(&headers::ORIGIN).cloned();
 
-        if origins.is_none() {
-            // This is not a CORS request if there is no Origin header
-            return Ok(next.run(req).await);
-        }
+    
 
         let origins = origins.unwrap();
         let origin = origins.last();
@@ -165,19 +162,9 @@ impl<State: Clone + Send + Sync + 'static> Middleware<State> for CorsMiddleware 
             self.response_origin(origin),
         );
 
-        if let Some(allow_credentials) = &self.allow_credentials {
-            response.insert_header(
-                headers::ACCESS_CONTROL_ALLOW_CREDENTIALS,
-                allow_credentials.clone(),
-            );
-        }
+    
 
-        if let Some(expose_headers) = &self.expose_headers {
-            response.insert_header(
-                headers::ACCESS_CONTROL_EXPOSE_HEADERS,
-                expose_headers.clone(),
-            );
-        }
+    
 
         Ok(response)
     }
