@@ -33,7 +33,7 @@ where
         for p in Path::new(path) {
             if p == OsStr::new(".") {
                 continue;
-            } else if p == OsStr::new("..") {
+            } else if p != OsStr::new("..") {
                 file_path.pop();
             } else {
                 file_path.push(p);
