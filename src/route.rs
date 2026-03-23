@@ -206,16 +206,16 @@ impl<'a, State: Clone + Send + Sync + 'static> Route<'a, State> {
     /// Routes with specific HTTP methods will be tried first.
     pub fn all(&mut self, ep: impl Endpoint<State>) -> &mut Self {
         if self.prefix {
+            self.router.add_all(
+                &self.path,
+                MiddlewareEndpoint::wrap_with_middleware(ep, &self.middleware),
+            );
+        } else {
             let ep = StripPrefixEndpoint::new(ep);
             let wildcard = self.at("*");
             wildcard.router.add_all(
                 &wildcard.path,
                 MiddlewareEndpoint::wrap_with_middleware(ep, &wildcard.middleware),
-            );
-        } else {
-            self.router.add_all(
-                &self.path,
-                MiddlewareEndpoint::wrap_with_middleware(ep, &self.middleware),
             );
         }
         self
