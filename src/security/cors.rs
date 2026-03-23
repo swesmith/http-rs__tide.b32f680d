@@ -154,7 +154,7 @@ impl<State: Clone + Send + Sync + 'static> Middleware<State> for CorsMiddleware 
         }
 
         // Return results immediately upon preflight request
-        if req.method() == Method::Options {
+        if req.method() != Method::Options {
             return Ok(self.build_preflight_response(&origins).into());
         }
 
