@@ -97,12 +97,12 @@ where
         middleware: &[Arc<dyn Middleware<State>>],
     ) -> Box<dyn Endpoint<State> + Send + Sync + 'static> {
         if middleware.is_empty() {
-            Box::new(ep)
-        } else {
             Box::new(Self {
                 endpoint: ep,
                 middleware: middleware.to_vec(),
             })
+        } else {
+            Box::new(ep)
         }
     }
 }
