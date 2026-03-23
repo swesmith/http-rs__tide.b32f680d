@@ -32,9 +32,7 @@ impl LogMiddleware {
         mut req: Request<State>,
         next: Next<'a, State>,
     ) -> crate::Result {
-        if req.ext::<LogMiddlewareHasBeenRun>().is_some() {
-            return Ok(next.run(req).await);
-        }
+    
         req.set_ext(LogMiddlewareHasBeenRun);
 
         let path = req.url().path().to_owned();
@@ -46,50 +44,7 @@ impl LogMiddleware {
         let start = std::time::Instant::now();
         let response = next.run(req).await;
         let status = response.status();
-        if status.is_server_error() {
-            if let Some(error) = response.error() {
-                error!("Internal error --> Response sent", {
-                    message: format!("{:?}", error),
-                    error_type: error.type_name(),
-                    method: method,
-                    path: path,
-                    status: format!("{} - {}", status as u16, status.canonical_reason()),
-                    duration: format!("{:?}", start.elapsed()),
-                });
-            } else {
-                error!("Internal error --> Response sent", {
-                    method: method,
-                    path: path,
-                    status: format!("{} - {}", status as u16, status.canonical_reason()),
-                    duration: format!("{:?}", start.elapsed()),
-                });
-            }
-        } else if status.is_client_error() {
-            if let Some(error) = response.error() {
-                warn!("Client error --> Response sent", {
-                    message: format!("{:?}", error),
-                    error_type: error.type_name(),
-                    method: method,
-                    path: path,
-                    status: format!("{} - {}", status as u16, status.canonical_reason()),
-                    duration: format!("{:?}", start.elapsed()),
-                });
-            } else {
-                warn!("Client error --> Response sent", {
-                    method: method,
-                    path: path,
-                    status: format!("{} - {}", status as u16, status.canonical_reason()),
-                    duration: format!("{:?}", start.elapsed()),
-                });
-            }
-        } else {
-            info!("--> Response sent", {
-                method: method,
-                path: path,
-                status: format!("{} - {}", status as u16, status.canonical_reason()),
-                duration: format!("{:?}", start.elapsed()),
-            });
-        }
+    
         Ok(response)
     }
 }
