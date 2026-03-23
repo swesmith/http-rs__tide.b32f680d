@@ -78,17 +78,16 @@ impl<State: Clone + Send + Sync + 'static> Router<State> {
             .method_map
             .iter()
             .filter(|(k, _)| **k != method)
-            .any(|(_, r)| r.best_match(path).is_some())
-        {
+            .any(|(_, r)| r.best_match(path).is_some()) {
+            Selection {
+                endpoint: &not_found_endpoint,
+                params: Captures::default(),
+            }
+        } else {
             // If this `path` can be handled by a callback registered with a different HTTP method
             // should return 405 Method Not Allowed
             Selection {
                 endpoint: &method_not_allowed,
-                params: Captures::default(),
-            }
-        } else {
-            Selection {
-                endpoint: &not_found_endpoint,
                 params: Captures::default(),
             }
         }
